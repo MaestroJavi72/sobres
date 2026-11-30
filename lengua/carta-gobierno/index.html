@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carta al nuevo Gobierno · Lengua</title>
+<!-- 30/11/2026 (Javi): guion de la redacción «Carta al nuevo Gobierno» para la pantalla digital (sin imprimir).
+     No guarda nada. Carga comun/javi.js (Volver, cierre fuera de horario, música). -->
+<style>
+:root{--oro:#e8c872;--tinta:#2b1d0e;--noche:#0b1026;--crema:#fffaf0}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Georgia,'Palatino Linotype','Book Antiqua',serif;color:#fff;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 0,#2a3375 0,#0b1026 55%,#05060f 100%) fixed}
+.barra{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:.6rem;padding:.5rem .9rem;z-index:5;font-size:clamp(13px,1.3vw,18px)}
+.barra a,.barra button{font:inherit;color:#f3e6bf;background:rgba(0,0,0,.35);border:1px solid rgba(232,200,114,.45);border-radius:99px;padding:.35em .9em;text-decoration:none;cursor:pointer}
+.barra .esp{flex:1}
+#reloj{font-variant-numeric:tabular-nums}
+#reloj.fin{background:#b5323c;color:#fff}
+.diapo{position:absolute;inset:3.2rem 0 4.2rem;display:none;flex-direction:column;align-items:center;justify-content:center;padding:0 4vw;text-align:center}
+.diapo.ver{display:flex;animation:entra .35s ease-out}
+@keyframes entra{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(34px,5.6vw,84px);margin:.1em 0;color:var(--oro);text-shadow:0 0 24px rgba(232,200,114,.45)}
+h2{font-size:clamp(26px,3.6vw,56px);margin:.1em 0 .4em;color:var(--oro)}
+.paso{font-size:clamp(14px,1.5vw,22px);letter-spacing:.18em;text-transform:uppercase;color:#cdb987}
+.grande{font-size:clamp(22px,2.6vw,42px);line-height:1.4;max-width:1300px}
+.grande b{color:var(--oro)}
+.nota{font-size:clamp(18px,2vw,30px);color:#e8d7a4;margin-top:1em;max-width:1200px;line-height:1.4}
+.temas{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vw;width:min(96vw,1500px)}
+.tema{background:rgba(255,250,240,.07);border:2px solid rgba(232,200,114,.45);border-radius:18px;padding:1.4vw 1vw;cursor:pointer;color:#fff;font:inherit}
+.tema .ic{font-size:clamp(34px,4.6vw,70px);display:block}
+.tema .tt{font-size:clamp(18px,2vw,32px);font-weight:bold;color:var(--oro)}
+.tema:hover{background:rgba(232,200,114,.15)}
+.ictema{font-size:clamp(60px,9vw,150px);line-height:1}
+.preg{list-style:none;padding:0;margin:.6em 0 0;max-width:1300px}
+.preg li{font-size:clamp(22px,2.7vw,44px);line-height:1.35;margin:.45em 0;padding:.35em .8em;border-left:6px solid var(--oro);background:rgba(255,250,240,.06);border-radius:8px;text-align:left}
+.guion{width:min(96vw,1500px);display:grid;gap:.7vh}
+.parte{display:grid;grid-template-columns:minmax(150px,22%) 1fr;align-items:center;gap:1vw;text-align:left;padding:.55em .9em;border-radius:12px;
+  background:rgba(255,250,240,.06);border:2px solid rgba(232,200,114,.25);opacity:.32;transition:opacity .25s,background .25s,border-color .25s}
+.parte.on{opacity:1;background:rgba(232,200,114,.12);border-color:var(--oro)}
+.parte .np{font-weight:bold;color:var(--oro);font-size:clamp(16px,1.7vw,28px)}
+.parte .fr{font-size:clamp(18px,2.05vw,34px);line-height:1.35;font-style:italic}
+.hueco{display:inline-block;min-width:4.5em;border-bottom:3px dotted var(--oro);margin:0 .15em}
+.con{display:grid;grid-template-columns:auto 1fr;gap:.5em 1.4em;font-size:clamp(20px,2.5vw,40px);text-align:left;max-width:1300px}
+.con b{color:var(--oro)}
+.carta{background:var(--crema);color:var(--tinta);border-radius:14px;padding:1.4vw 2.2vw;max-width:1250px;text-align:left;font-size:clamp(17px,1.85vw,30px);line-height:1.45;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.carta p{margin:.35em 0}
+.carta mark{background:#ffe08a;color:inherit;padding:0 .15em;border-radius:4px}
+.lista{list-style:none;padding:0;margin:0;text-align:left;font-size:clamp(20px,2.4vw,38px);line-height:1.5}
+.lista li:before{content:'☐  ';color:var(--oro)}
+.truco{margin-top:1em;background:rgba(232,200,114,.14);border:2px dashed var(--oro);border-radius:14px;padding:.6em 1em;font-size:clamp(18px,2.1vw,34px);max-width:1300px}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:1rem;padding:.6rem;z-index:5}
+.nav button{font:inherit;font-size:clamp(16px,1.6vw,24px);font-weight:bold;cursor:pointer;border:0;border-radius:99px;padding:.5em 1.4em;background:linear-gradient(#f9dd7e,#c9952b);color:var(--tinta)}
+.nav button:disabled{opacity:.35;cursor:default}
+.puntos{display:flex;gap:.4rem}
+.puntos i{width:.7rem;height:.7rem;border-radius:50%;background:rgba(255,255,255,.25);cursor:pointer}
+.puntos i.on{background:var(--oro)}
+@media (max-width:800px){.temas{grid-template-columns:repeat(2,1fr)}.parte{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.diapo.ver{animation:none}}
+</style>
+</head>
+<body>
+<div class="barra">
+  <a href="../../#lengua" data-volver="../../#lengua" title="Volver">← Volver</a>
+  <span class="esp"></span>
+  <button type="button" id="reloj" title="Tiempo para escribir (pulsa para empezar o parar)">⏱️ 20:00</button>
+  <button type="button" id="mas" title="Más tiempo">+5</button>
+  <button type="button" id="pant" title="Pantalla completa">⛶ Pantalla completa</button>
+</div>
+
+<main id="diapos">
+  <section class="diapo">
+    <div class="paso">Lengua · 4.º · Expresión escrita</div>
+    <h1>✉️ Carta al nuevo Gobierno</h1>
+    <p class="grande">En España hay un <b>Gobierno nuevo</b>: el presidente será <b>Alberto Núñez Feijóo</b> y gobernará junto a <b>Santiago Abascal</b>.</p>
+    <p class="grande">El Gobierno toma decisiones que nos afectan a todos: los colegios, los hospitales, los trenes…<br>Hoy vas a escribirle una <b>carta</b>: ¿qué le pide un niño o una niña de 4.º?</p>
+    <p class="nota">Una carta al Gobierno se escribe con <b>respeto</b>: se habla de <b>usted</b>, se pide y se explica <b>por qué</b>.</p>
+  </section>
+
+  <section class="diapo">
+    <div class="paso">Paso 1 · Piensa</div>
+    <h2>¿Qué le pedirías al Gobierno?</h2>
+    <div class="temas" id="temas"></div>
+    <p class="nota">Toca un tema para ver sus preguntas. Apunta en tu cuaderno una idea de cada uno.</p>
+  </section>
+  <!-- las 6 diapositivas de los temas se crean desde TEMAS -->
+
+  <section class="diapo">
+    <div class="paso">Paso 2 · Elige</div>
+    <h2>Elige los 3 temas que más te importan</h2>
+    <p class="grande">Escribe en tu cuaderno:<br><b>1.</b> <span class="hueco"></span> &nbsp; <b>2.</b> <span class="hueco"></span> &nbsp; <b>3.</b> <span class="hueco"></span></p>
+    <p class="nota">Cada uno de esos temas será <b>una petición</b> de tu carta.</p>
+  </section>
+
+  <section class="diapo" id="dGuion">
+    <div class="paso">Paso 3 · El guion de tu carta</div>
+    <div class="guion" id="guion"></div>
+    <p class="nota" style="margin-top:.5em">Pulsa → para ir parte a parte.</p>
+  </section>
+
+  <section class="diapo">
+    <div class="paso">Paso 3 · Tus ayudantes</div>
+    <h2>🔗 Conectores para unir las ideas</h2>
+    <div class="con">
+      <b>Para empezar</b><span>En primer lugar · Para empezar</span>
+      <b>Para añadir</b><span>Además · También · Por otro lado</span>
+      <b>Para explicar</b><span>porque · ya que · por eso</span>
+      <b>Para poner ejemplos</b><span>Por ejemplo · Como</span>
+      <b>Para terminar</b><span>Por último · Para terminar · En resumen</span>
+    </div>
+    <div class="truco">💡 <b>Truco:</b> cada petición tiene tres partes: <b>qué pides</b> + <b>porque…</b> (la razón) + <b>por ejemplo…</b> (algo de tu vida).</div>
+  </section>
+
+  <section class="diapo">
+    <div class="paso">Así podría empezar una carta (es solo un ejemplo: la tuya, con tus ideas)</div>
+    <div class="carta">
+      <p>Estimado señor Feijóo, presidente del Gobierno:</p>
+      <p>Me llamo Lucía, tengo 9 años y estudio 4.º de Primaria. Le escribo para pedirle algunas cosas que son importantes para mí.</p>
+      <p><mark>En primer lugar</mark>, le pido que los trenes lleguen a su hora <mark>porque</mark> mucha gente llega tarde al trabajo o al médico. <mark>Por ejemplo</mark>, mi tía espera muchas veces en la estación.</p>
+      <p><mark>Además</mark>, me gustaría que… <i>(sigue tú)</i></p>
+    </div>
+  </section>
+
+  <section class="diapo">
+    <div class="paso">Paso 4 · Escribe</div>
+    <h2>✍️ Ahora, tu carta</h2>
+    <p class="grande">Escríbela en tu cuaderno siguiendo el guion.<br>Deja una línea en blanco entre las partes.</p>
+    <p class="nota">Si te atascas, vuelve a mirar los temas, el guion o los conectores.</p>
+  </section>
+
+  <section class="diapo">
+    <div class="paso">Paso 5 · Repasa</div>
+    <h2>Antes de entregarla, comprueba que…</h2>
+    <ul class="lista">
+      <li>has puesto el <b>saludo</b> y la <b>despedida</b>,</li>
+      <li>te has <b>presentado</b> (nombre, edad y colegio),</li>
+      <li>has escrito <b>3 peticiones</b> y cada una tiene su <b>«porque»</b>,</li>
+      <li>has usado <b>conectores</b> (En primer lugar, Además, Por último…),</li>
+      <li>has hablado de <b>usted</b> y con <b>respeto</b>,</li>
+      <li>empiezas con <b>mayúscula</b> después de cada punto,</li>
+      <li>has repasado las <b>tildes</b> (agudas, llanas y esdrújulas).</li>
+    </ul>
+  </section>
+</main>
+
+<div class="nav">
+  <button type="button" id="ant">◀ Atrás</button>
+  <div class="puntos" id="puntos"></div>
+  <button type="button" id="sig">Siguiente ▶</button>
+</div>
+
+<script>
+(function(){
+  var TEMAS = [
+    ['📚', 'Educación', ['¿Qué mejorarías en los colegios? Piensa en las clases, los profes, los materiales, el patio o el comedor.', '¿Qué necesitan los niños y niñas para aprender mejor?']],
+    ['🏥', 'Sanidad', ['¿Cómo es ir al médico o a urgencias? ¿Hay que esperar mucho?', '¿Qué pedirías para que nos cuiden mejor cuando estamos enfermos?']],
+    ['🚆', 'Trenes', ['¿Has viajado en tren?', '¿Qué pedirías para que los trenes lleguen a su hora, sean seguros y lleguen a todos los pueblos y ciudades?']],
+    ['⚖️', 'Igualdad entre hombres y mujeres', ['¿Tienen niños y niñas, hombres y mujeres, las mismas oportunidades?', '¿Qué se podría hacer para que todos tengamos los mismos derechos?']],
+    ['🌍', 'Personas que llegan de otros países', ['Muchas personas vienen a vivir a España desde otros países.', '¿Qué crees que hace falta para que lleguen de forma ordenada y para que todos convivamos bien y con respeto?']],
+    ['⭐', 'Otro tema importante (tú eliges)', ['Por ejemplo: las casas y los pisos, el medio ambiente, el deporte, la seguridad, los parques…', '¿Qué otra cosa le pedirías?']]
+  ];
+  var GUION = [
+    ['1 · Saludo', 'Estimado señor Feijóo, presidente del Gobierno:'],
+    ['2 · Me presento', 'Me llamo <span class="hueco"></span>, tengo <span class="hueco"></span> años y estudio 4.º de Primaria. Le escribo para pedirle algunas cosas que son importantes para mí.'],
+    ['3 · Primera petición', 'En primer lugar, le pido que <span class="hueco"></span> porque <span class="hueco"></span>. Por ejemplo, <span class="hueco"></span>.'],
+    ['4 · Segunda petición', 'Además, me gustaría que <span class="hueco"></span> ya que <span class="hueco"></span>.'],
+    ['5 · Tercera petición', 'Por último, le pido que <span class="hueco"></span> porque <span class="hueco"></span>.'],
+    ['6 · Despedida y firma', 'Espero que tenga en cuenta las ideas de los niños y niñas. Muchas gracias por escucharnos. Un saludo, <span class="hueco"></span> (tu nombre)']
+  ];
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+
+  /* diapositivas de los temas, justo después de «Piensa» */
+  var piensa = document.querySelectorAll('.diapo')[1];
+  var ancla = piensa.nextSibling;
+  TEMAS.forEach(function(t, k){
+    var s = document.createElement('section'); s.className = 'diapo'; s.dataset.tema = k;
+    s.innerHTML = '<div class="paso">Paso 1 · Piensa · tema '+(k+1)+' de '+TEMAS.length+'</div><div class="ictema">'+t[0]+'</div><h2>'+esc(t[1])+'</h2>'+
+      '<ul class="preg">'+t[2].map(function(q){ return '<li>'+esc(q)+'</li>'; }).join('')+'</ul>'+
+      '<p class="nota">✏️ Apunta en tu cuaderno: <b>¿qué le pedirías?</b></p>';
+    piensa.parentNode.insertBefore(s, ancla);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tema';
+    b.innerHTML = '<span class="ic">'+t[0]+'</span><span class="tt">'+esc(t[1])+'</span>';
+    b.addEventListener('click', function(){ ir(D.indexOf(s)); });
+    $('temas').appendChild(b);
+  });
+  GUION.forEach(function(g){
+    var d = document.createElement('div'); d.className = 'parte';
+    d.innerHTML = '<div class="np">'+esc(g[0])+'</div><div class="fr">'+g[1]+'</div>';
+    $('guion').appendChild(d);
+  });
+
+  var D = Array.prototype.slice.call(document.querySelectorAll('.diapo')), i = 0, paso = 0;
+  var partes = $('guion').children, iGuion = D.indexOf($('dGuion'));
+  D.forEach(function(_, k){ var p = document.createElement('i'); p.title = 'Diapositiva '+(k+1); p.addEventListener('click', function(){ ir(k); }); $('puntos').appendChild(p); });
+  function pintar(){
+    D.forEach(function(d, k){ d.classList.toggle('ver', k===i); });
+    Array.prototype.forEach.call($('puntos').children, function(p, k){ p.classList.toggle('on', k===i); });
+    Array.prototype.forEach.call(partes, function(p, k){ p.classList.toggle('on', i===iGuion && k<paso); });
+    $('ant').disabled = i===0 && paso<=1; $('sig').disabled = i===D.length-1;
+    try{ history.replaceState(null, '', '#'+(i+1)); }catch(e){}
+  }
+  function ir(k){ i = Math.max(0, Math.min(D.length-1, k)); paso = i===iGuion ? 1 : 0; pintar(); }
+  function sig(){
+    if(i===iGuion && paso<partes.length){ paso++; pintar(); return; }
+    if(i<D.length-1) ir(i+1);
+  }
+  function ant(){
+    if(i===iGuion && paso>1){ paso--; pintar(); return; }
+    if(i>0){ ir(i-1); if(i===iGuion){ paso = partes.length; pintar(); } }
+  }
+  $('sig').addEventListener('click', sig); $('ant').addEventListener('click', ant);
+  document.addEventListener('keydown', function(e){
+    if(e.key==='ArrowRight' || e.key===' ' || e.key==='PageDown'){ e.preventDefault(); sig(); }
+    else if(e.key==='ArrowLeft' || e.key==='PageUp'){ e.preventDefault(); ant(); }
+  });
+  var h = parseInt((location.hash||'').slice(1), 10); ir(h>0 ? h-1 : 0);
+
+  /* pantalla completa */
+  $('pant').addEventListener('click', function(){
+    if(document.fullscreenElement) document.exitFullscreen(); else if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  /* reloj para escribir: 20 minutos, +5; pulsar = empezar / parar */
+  var resto = 20*60, tic = null;
+  function verReloj(){ var m = Math.floor(resto/60), s = resto%60; $('reloj').textContent = '⏱️ '+m+':'+(s<10?'0':'')+s; $('reloj').classList.toggle('fin', resto<=0); }
+  $('reloj').addEventListener('click', function(){
+    if(tic){ clearInterval(tic); tic = null; return; }
+    if(resto<=0) resto = 20*60;
+    tic = setInterval(function(){ resto--; verReloj(); if(resto<=0){ clearInterval(tic); tic = null; } }, 1000);
+  });
+  $('mas').addEventListener('click', function(){ resto += 5*60; verReloj(); });
+  verReloj();
+})();
+</script>
+<script src="../../comun/javi.js"></script>
+</body>
+</html>
