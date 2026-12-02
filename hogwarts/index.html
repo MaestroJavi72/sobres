@@ -1643,11 +1643,26 @@ function confetiPremio(){
    DESPEDIDA DE 4ºA («El último viernes», 4/12/2026). Se abre con hogwarts/#despedida.
    Solo LEE (nivel, casas y logros): no hay ningún enviarForm aquí.
    Nunca enseña el saldo ni los galeones (nada de números que comparen) y todos salen igual.
-   Las frases viven en localStorage de este ordenador; no se suben a ningún sitio.
+   Las frases viven en localStorage de este ordenador y, al guardarlas con el código, también en la Hoja (2/12/2026, Javi: en la
+   pantalla digital no se pueden pegar): Alumno «DESPEDIDA · 4ºA», Acción «Despedida», CartaId = nombre o «Final»,
+   Carta = #id · {b: frase en base64} (manda la última; en base64 para que no se lea a simple vista en la Hoja publicada).
    ============================================================ */
 var CLAVE_DESP = 'despedida-4A-frases', despI = 0, despLista = [];
 function despEsc(t){ return String(t==null ? '' : t).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
-function despLeer(){ try{ var o = JSON.parse(localStorage.getItem(CLAVE_DESP) || '{}'); return o && typeof o === 'object' ? o : {}; }catch(e){ return {}; } }
+function despLocal(){ try{ var o = JSON.parse(localStorage.getItem(CLAVE_DESP) || '{}'); return o && typeof o === 'object' ? o : {}; }catch(e){ return {}; } }
+var TAG_DESP = 'DESPEDIDA · 4ºA', despEditado = false, despHojaLista = false;
+function desp64(t){ return btoa(unescape(encodeURIComponent(t))); }
+function despDe64(b){ try{ return decodeURIComponent(escape(atob(b))); }catch(e){ return ''; } }
+function despHoja(){
+  var o = {}; if(!(window.JAVI && JAVI.filas)) return o;
+  JAVI.filas().forEach(function(f){
+    if(f.alumno!==TAG_DESP || f.accion!=='Despedida') return;
+    var i = f.carta.indexOf('{'), j = {}; try{ j = JSON.parse(f.carta.slice(i)); }catch(e){}
+    var t = j.b ? despDe64(j.b) : ''; if(t) o[f.cartaId] = t; else delete o[f.cartaId];
+  });
+  return o;
+}
+function despLeer(){ var o = despHoja(), l = despLocal(); Object.keys(l).forEach(function(k){ if(l[k]) o[k] = l[k]; }); return o; }
 var DESP_FINAL = 'Gracias por este curso, 4.º A. Os llevo conmigo. — Javi';
 function despTexto(o){ return CONFIG.alumnos.map(function(n){ return n+': '+(o[n] || ''); }).concat(['Final: '+(o.Final || DESP_FINAL)]).join('\n'); }
 function despParsear(t){
@@ -1676,17 +1691,27 @@ function pintarDespedida(){
   var o = despLeer();
   if(!$('dFrases').value) $('dFrases').value = despTexto(o);
   despEstado(o);
+  if(window.JAVI && JAVI.leerHoja) JAVI.leerHoja().then(function(){ despHojaLista = true; var o2 = despLeer(); if(!despEditado) $('dFrases').value = despTexto(o2); despEstado(o2); }).catch(function(){ despHojaLista = true; });
   if(!gruposTrabajo.length) cargarGrupos();
   if(galeonesActivos() && !banco.cargado) cargarBanco();
 }
 function despEstado(o){
   var faltan = CONFIG.alumnos.filter(function(n){ return !o[n]; });
   $('dEstado').innerHTML = faltan.length ? 'Frases guardadas: '+(CONFIG.alumnos.length - faltan.length)+' de '+CONFIG.alumnos.length+'. <b>Sin frase: '+despEsc(faltan.join(', '))+'</b>'
-    : '✅ Las '+CONFIG.alumnos.length+' frases están guardadas en este ordenador.';
+    : '✅ Las '+CONFIG.alumnos.length+' frases están guardadas'+(CONFIG.alumnos.every(function(n){ return despHoja()[n]; }) ? ' en la Hoja: salen en cualquier ordenador (también en la pantalla digital).' : ' solo en este ordenador. Pulsa «Guardar las frases» con el código para que salgan también en la pantalla digital.');
 }
+$('dFrases').addEventListener('input', function(){ despEditado = true; });
 $('dGuardar').addEventListener('click', function(){
+  if(window.JAVI && JAVI.leerHoja && !despHojaLista){ $('dEstado').innerHTML = '⏳ Cargando las frases guardadas… vuelve a pulsar «Guardar las frases» en unos segundos.'; return; }
   var r = despParsear($('dFrases').value);
-  try{ localStorage.setItem(CLAVE_DESP, JSON.stringify(r.o)); }catch(e){ aviso('No se han podido guardar las frases en este navegador.'); return; }
+  if(r.o.Final===DESP_FINAL) delete r.o.Final;   /* la frase final por defecto no se guarda (no pisa una personalizada) */
+  try{ localStorage.setItem(CLAVE_DESP, JSON.stringify(r.o)); }catch(e){}
+  /* a la Hoja, con el código: solo las que han cambiado */
+  if(window.JAVI && JAVI.escribir){
+    if(!JAVI.llaveAbierta()){ JAVI.pedirCodigo({ titulo:'🔐 Código para guardar las frases', texto:'Escribe el código: las frases se guardan también en la Hoja y salen en la pantalla digital.', alAcertar:function(){ $('dGuardar').click(); } }); }
+    else { var h = despHoja(); Object.keys(r.o).forEach(function(k){ if(r.o[k] && r.o[k]!==h[k]) JAVI.escribir({ alumno:TAG_DESP, accion:'Despedida', cartaId:k, tipo:'', carta:JSON.stringify({ b:desp64(r.o[k]) }) }); });
+           Object.keys(h).forEach(function(k){ if(k!=='Final' && !r.o[k]) JAVI.escribir({ alumno:TAG_DESP, accion:'Despedida', cartaId:k, tipo:'', carta:JSON.stringify({ b:'' }) }); }); }   /* frase borrada: se quita también de la Hoja */
+  }
   despEstado(r.o);
   if(r.malas.length) $('dEstado').innerHTML += '<br><b>No sé de quién son estas líneas (revisa el nombre): '+despEsc(r.malas.join(' · '))+'</b>';
 });
