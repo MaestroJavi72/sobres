@@ -637,6 +637,7 @@ var MIS = (location.search.match(/[?&]mis=([^&#]+)/)||[])[1]; MIS = MIS ? decode
     <button class="tab" id="tabSobres" role="tab" aria-selected="false" type="button">✉️ Sobres</button>
     <button class="tab" id="tabMis" role="tab" aria-selected="false" type="button">🃏 Mis cartas</button>
     <button class="tab" id="tabPremio" role="tab" aria-selected="false" type="button">🏆 Premio</button>
+    <button class="tab" id="tabDesp" role="tab" aria-selected="false" type="button">🎉 Despedida</button>
     <button class="tab" id="tabBanco" role="tab" aria-selected="false" type="button" hidden>🏰 Hogwarts</button>
   </nav>
   <section class="misShop premioShop" id="premioShop" aria-label="Premio">
@@ -1340,7 +1341,7 @@ function setBoton(){
   }
   goBtn.disabled = estado==='busy';
   Array.prototype.forEach.call(packsEl.children, function(b){ b.disabled = estado==='busy'; });
-  tabTienda.disabled = tabSobres.disabled = tabMis.disabled = tabPremio.disabled = tabBanco.disabled = estado==='busy';
+  tabTienda.disabled = tabSobres.disabled = tabMis.disabled = tabPremio.disabled = $('tabDesp').disabled = tabBanco.disabled = estado==='busy';
   hint.textContent = cola ? 'Toca el sobre para abrirlo · '+Math.min(cola.hechos+1,cola.total)+' de '+cola.total : 'Toca el sobre para abrirlo';
   hint.classList.toggle('off', estado!=='idle');
 }
@@ -1523,6 +1524,7 @@ function setVista(v){
   tabSobres.setAttribute('aria-selected', v==='sobres' ? 'true' : 'false');
   tabMis.setAttribute('aria-selected', v==='mis' ? 'true' : 'false');
   tabPremio.setAttribute('aria-selected', v==='premio' ? 'true' : 'false');
+  $('tabDesp').setAttribute('aria-selected', v==='despedida' ? 'true' : 'false');
   if(v==='premio'){ $('premioShop').scrollTop=0; pintarPremio(); }
   if(v==='despedida'){ $('despShop').scrollTop=0; pintarDespedida(); }
   tabBanco.setAttribute('aria-selected', v==='banco' ? 'true' : 'false');
@@ -2143,6 +2145,7 @@ tabTienda.addEventListener('click', function(){ if(estado!=='busy') setVista('ti
 tabSobres.addEventListener('click', function(){ if(estado!=='busy') setVista('sobres'); });
 tabMis.addEventListener('click', function(){ if(estado!=='busy') setVista('mis'); });
 tabPremio.addEventListener('click', function(){ if(estado!=='busy') setVista('premio'); });
+$('tabDesp').addEventListener('click', function(){ if(estado!=='busy') setVista('despedida'); });
 tabBanco.addEventListener('click', function(){ if(estado!=='busy') setVista('banco'); });
 /* sub-pestañas del panel Hogwarts; se recuerda la última en este navegador */
 function verSub(s){
