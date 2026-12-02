@@ -682,7 +682,7 @@ var MIS = (location.search.match(/[?&]mis=([^&#]+)/)||[])[1]; MIS = MIS ? decode
         <button class="go" id="dEmpezar" type="button">🎉 Empezar la despedida</button>
         <button class="ghost" id="dDiplomas" type="button">🖨️ Imprimir los diplomas</button>
       </div>
-      <p class="aviso">Al empezar suena la canción del pollo (en bucle) y los personajes la bailan. En la despedida: → o espacio para pasar al siguiente, ← para volver, Esc para salir. Los diplomas salen uno por hoja (A4 apaisado); en «Más opciones» marca «Gráficos de fondo» para que salgan los colores.</p>
+      <p class="aviso">Al empezar suena la canción del pollo (en bucle) y primero baila toda la clase junta; después sale cada alumno. En la despedida: → o espacio para pasar al siguiente, ← para volver, Esc para salir. Los diplomas salen uno por hoja (A4 apaisado); en «Más opciones» marca «Gráficos de fondo» para que salgan los colores.</p>
     </div>
   </section>
   <div class="pFiesta dFiesta" id="dFiesta" hidden role="dialog" aria-modal="true" aria-labelledby="dfNom">
@@ -1723,9 +1723,14 @@ $('dPoner').addEventListener('click', despMusica);
 function despFrase(n){ var o = despLeer(); return o[n] || '¡Gracias por este curso tan bonito!'; }
 function despPintar(){
   var caja = $('dfCaja'), tot = despLista.length;
-  if(despI >= tot){
+  var todos = '<div class="dTodos dBaila">'+despLista.map(function(d){ return '<div>'+despAvatar(d.n, d.lv)+despEsc(d.n)+'</div>'; }).join('')+'</div>';
+  if(despI < 0){   /* 2/12/2026 (Javi): primero, toda la clase bailando con la canción */
+    caja.innerHTML = '<div class="pfTit">🐔 ¡Hoy es viernes! ¡A bailar, 4.º A!</div>'+todos+
+      '<div class="dNav"><button class="go" type="button" id="dfSig">¡Empezamos! ▶</button><button class="ghost" type="button" id="dfSalir">Salir</button></div>';
+    confetiPremio();
+  } else if(despI >= tot){
     caja.innerHTML = '<div class="pfTit">🐔 ¡Hoy es viernes y el cuerpo lo sabe!</div>'+
-      '<div class="dTodos dBaila">'+despLista.map(function(d){ return '<div>'+despAvatar(d.n, d.lv)+despEsc(d.n)+'</div>'; }).join('')+'</div>'+
+      todos+
       '<div class="dFrase">'+despEsc(despLeer().Final || DESP_FINAL)+'</div>'+
       '<div class="dNav"><button class="ghost" type="button" id="dfAtras">◀</button><button class="go" type="button" id="dfSalir">Terminar</button></div>';
     confetiPremio(); setTimeout(confetiPremio, 900);
@@ -1738,7 +1743,7 @@ function despPintar(){
         '<span class="dChip">⭐ '+despEsc(d.nivel)+'</span></div>'+
       (d.logros.length ? '<div class="dLogros">'+d.logros.map(function(l){ return l.ic+' '+despEsc(l.n); }).join(' · ')+'</div>' : '')+
       '<div class="dFrase">«'+despEsc(despFrase(d.n))+'»</div>'+
-      '<div class="dNav"><button class="ghost" type="button" id="dfAtras"'+(despI ? '' : ' disabled')+'>◀</button>'+
+      '<div class="dNav"><button class="ghost" type="button" id="dfAtras">◀</button>'+
         '<span class="dNum">'+(despI+1)+' / '+tot+'</span>'+
         '<button class="go" type="button" id="dfSig">'+(despI+1<tot ? 'Siguiente ▶' : '¡Final! ▶')+'</button>'+
         '<button class="ghost" type="button" id="dfSalir">Salir</button></div>';
@@ -1749,12 +1754,12 @@ function despPintar(){
   if(sg) sg.addEventListener('click', function(){ despMover(1); });
   $('dfSalir').addEventListener('click', despSalir);
 }
-function despMover(k){ despI = Math.max(0, Math.min(despLista.length, despI + k)); despPintar(); }
+function despMover(k){ despI = Math.max(-1, Math.min(despLista.length, despI + k)); despPintar(); }
 function despSalir(){ $('dFiesta').hidden = true; }
 function despPreparar(){ var cs = cuentas(); despLista = CONFIG.alumnos.map(function(n){ return despDatos(n, cs); }); }
 $('dEmpezar').addEventListener('click', function(){
   despMusica();
-  var ir = function(){ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); despPreparar(); despI = 0; $('dFiesta').hidden = false; despPintar(); };
+  var ir = function(){ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); despPreparar(); despI = -1; $('dFiesta').hidden = false; despPintar(); };
   if(galeonesActivos() && !banco.cargado) cargarBanco().then(ir); else ir();
 });
 document.addEventListener('keydown', function(e){
