@@ -10,6 +10,9 @@
 if(window.JAVI_CIERRE) return; window.JAVI_CIERRE = true;
 var HUELLA = 'b6d20828f53b620957a828a2f87a6565def24bebaef3edb397c8864394b6b6db';
 var ABRE = 8, CIERRA = 14;   /* horas */
+/* 4/12/2026 (Javi): «cierra javificación hasta nuevo aviso» → cerrada a todas horas; solo se entra con la contraseña de cierre.
+   Para volver al horario normal: CERRADA_HASTA_AVISO = false aquí y en comun/javi.js. */
+var CERRADA_HASTA_AVISO = true;
 var K = 'javi-cierre-hasta';
 var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 
@@ -25,7 +28,7 @@ var KF = 'javi-festivos-cache';
 function clave(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
 function festivos(){ try{ return JSON.parse(localStorage.getItem(KF))||[]; }catch(e){ return []; } }
 function esFestivo(){ return festivos().indexOf(clave(ahora()))>=0; }
-function enHorario(){ var d = ahora(), dia = d.getDay(), h = d.getHours(); return dia>=1 && dia<=5 && h>=ABRE && h<CIERRA && !esFestivo(); }
+function enHorario(){ if(CERRADA_HASTA_AVISO) return false; var d = ahora(), dia = d.getDay(), h = d.getHours(); return dia>=1 && dia<=5 && h>=ABRE && h<CIERRA && !esFestivo(); }
 function abiertoConClave(){ try{ return Date.now() < (+localStorage.getItem(K) || 0); }catch(e){ return false; } }
 function proximaApertura(){ var d = new Date(); if(d.getHours() >= ABRE) d.setDate(d.getDate()+1); d.setHours(ABRE, 0, 0, 0); return d.getTime(); }
 function hace(){ return !enHorario() && !abiertoConClave(); }
@@ -47,7 +50,7 @@ function tapar(){
   document.head.appendChild(css);
   capa = document.createElement('div'); capa.className = 'jv-cierre'; capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true');
   capa.innerHTML = '<form class="caja"><div class="ic">🔒</div><h2>Javificación está cerrada</h2>'+
-    (esFestivo() ? '<p>Hoy no hay clase (fiesta o excursión). Hace falta la contraseña.</p>' : '<p>Solo se puede usar de lunes a viernes de '+ABRE+':00 a '+CIERRA+':00. Fuera de ese horario hace falta la contraseña.</p>')+
+    (CERRADA_HASTA_AVISO ? "<p>Cerrada hasta nuevo aviso.</p>" : esFestivo() ? '<p>Hoy no hay clase (fiesta o excursión). Hace falta la contraseña.</p>' : '<p>Solo se puede usar de lunes a viernes de '+ABRE+':00 a '+CIERRA+':00. Fuera de ese horario hace falta la contraseña.</p>')+
     '<input type="password" autocomplete="off" placeholder="Contraseña" aria-label="Contraseña">'+
     '<div class="err" aria-live="polite"></div><button type="submit">Entrar</button></form>';
   document.documentElement.classList.add('jv-cerrada');

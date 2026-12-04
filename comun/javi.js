@@ -1073,7 +1073,8 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   if(fq) d = new Date(+fq[1], +fq[2]-1, +fq[3], d.getHours(), d.getMinutes());
   var hoyK = d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2), fes = [];
   try{ fes = JSON.parse(localStorage.getItem('javi-festivos-cache'))||[]; }catch(e){}   /* días sin clase (los guarda cierre.js) */
-  var dentro = d.getDay()>=1 && d.getDay()<=5 && d.getHours()>=8 && d.getHours()<14 && fes.indexOf(hoyK)<0, llave = false;
+  var CERRADA_HASTA_AVISO = true;   /* 4/12/2026 (Javi): cerrada hasta nuevo aviso; igual que en comun/cierre.js */
+  var dentro = !CERRADA_HASTA_AVISO && d.getDay()>=1 && d.getDay()<=5 && d.getHours()>=8 && d.getHours()<14 && fes.indexOf(hoyK)<0, llave = false;
   try{ llave = Date.now() < (+localStorage.getItem('javi-cierre-hasta') || 0); }catch(e){}
   if(!dentro && !llave){
     var st = document.createElement('style'); st.textContent = 'html.jv-cerrada body{visibility:hidden}html.jv-cerrada .jv-cierre{visibility:visible}';
